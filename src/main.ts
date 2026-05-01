@@ -1,7 +1,8 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as cookieParser from 'cookie-parser';
+import cookieParser from 'cookie-parser';
+import express from 'express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 
@@ -10,13 +11,42 @@ async function bootstrap() {
 
   app.use(helmet());
   app.use(cookieParser());
-  // Capture raw body for webhook signature verification
-  (app as any).use(require('express').json({ verify: (req:any,_res:any,buf:Buffer)=>{ req.rawBody = buf; } }));
-  (app as any).use(require('express').urlencoded({ extended: true, verify: (req:any,_res:any,buf:Buffer)=>{ req.rawBody = buf; } }));
-  app.setGlobalPrefix('api/v1');
-  app.enableCors({ origin: true, credentials: true });
 
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+  app.use(
+    express.json({
+      verify: (req: any, _res, buf: Buffer) => {
+        req.rawBody = buf;
+      },
+    }),
+  );
+
+  app.use(
+    express.urlencoded({
+      extended: true,
+      verify: (req: any, _res, buf: Buffer) => {
+        req.rawBody = buf;
+      },
+    }),
+  );
+
+  app.enableCors({
+    origin: [
+      'https://almonaninstitute.com',
+      'https://www.almonaninstitute.com',
+      'http://localhost:3000',
+    ],
+    credentials: true,
+  });
+
+  app.setGlobalPrefix('api/v1');
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
 
   const config = new DocumentBuilder()
     .setTitle('Almonan Institute API')
@@ -28,11 +58,11 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('docs', app, document);
 
-  const port = process.env.PORT ? Number(process.env.PORT) : 4000;
-  await app.listen(port);
-  // eslint-disable-next-line no-console
-  console.log(`API running on http://localhost:${port}/api/v1`);
-  // eslint-disable-next-line no-console
-  console.log(`Swagger on http://localhost:${port}/docs`);
+  const port = Number(process.env.PORT) || 4000;
+  await app.listen(port, '0.0.0.0');
+
+  console.log(`API running on port ${port}`);
+  console.log(`Health: /api/v1/health`);
 }
+
 bootstrap();
