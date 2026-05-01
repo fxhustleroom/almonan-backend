@@ -12,7 +12,7 @@
     "prisma:studio": "prisma studio",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "start:prod": "node dist/main.js",
+    "start:prod": "node dist/src/main.js",
     "prisma:seed": "ts-node prisma/seed.ts"
   },
   "dependencies": {
