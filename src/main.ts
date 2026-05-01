@@ -2,7 +2,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser = require('cookie-parser');
-import express from 'express';
+import express = require('express');
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 
